@@ -5,6 +5,7 @@ struct ScoopEditorView: View {
     @Environment(\.dismiss) private var dismiss
     
     var scoop: ScoopModel? = nil
+    var onCancel: (() -> Void)? = nil
     private var editorTitle: String {
         scoop == nil ? "Add Scoop" : "Edit Scoop"
     }
@@ -69,6 +70,7 @@ struct ScoopEditorView: View {
                 
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) {
+                        onCancel?()
                         dismiss()
                     }
                 }

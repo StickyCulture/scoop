@@ -6,6 +6,7 @@ struct ContentView: View {
     @Query private var scoops: [ScoopModel]
     @State private var activeScoop: ScoopModel?
     @State private var isEditorPresented = false
+    @State private var scoopToEdit: ScoopModel?
     
     var body: some View {
         NavigationSplitView {
@@ -28,6 +29,10 @@ struct ContentView: View {
                                 Button("Delete", role: .destructive) {
                                     modelContext.delete(scoop)
                                 }
+                                Button("Duplicate") {
+                                    duplicate(scoop)
+                                }
+                                .tint(.blue)
                             }
                     }
                 }
@@ -41,11 +46,26 @@ struct ContentView: View {
             .sheet(isPresented: $isEditorPresented) {
                 ScoopEditorView()
             }
+            .sheet(item: $scoopToEdit) { scoop in
+                ScoopEditorView(scoop: scoop, onCancel: {
+                    modelContext.delete(scoop)
+                })
+                .interactiveDismissDisabled()
+            }
         } detail: {
             if let activeScoop {
                 ScoopView(scoop: activeScoop)
             }
         }
+    }
+
+    private func duplicate(_ scoop: ScoopModel) {
+        let copy = ScoopModel(collection: scoop.collection)
+        copy.nickname = scoop.nickname + " (copy)"
+        copy.instanceFilter = scoop.instanceFilter
+        copy.isDevelopment = scoop.isDevelopment
+        modelContext.insert(copy)
+        scoopToEdit = copy
     }
 }
 
