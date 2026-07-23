@@ -23,7 +23,7 @@ import FirebaseFirestore
         var query = collectionRef
             .whereField(
                 "timestamp",
-                isGreaterThanOrEqualTo: FirebaseFirestore.Timestamp(date: Date())
+                isGreaterThanOrEqualTo: FirebaseFirestore.Timestamp(date: Date().addingTimeInterval(24.hours * -1))
             )
         
         if !scoop.instanceFilter.isEmpty {
