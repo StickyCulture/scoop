@@ -14,9 +14,24 @@
 		D01220612D80F71A00A0365D /* Scoop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scoop.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		D08AAD41301295F900A92913 /* Exceptions for "Scoop" folder in "Scoop" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Configuration/Debug.xcconfig,
+				Configuration/Example.xcconfig,
+				Configuration/Release.xcconfig,
+			);
+			target = D01220602D80F71A00A0365D /* Scoop */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D01220632D80F71A00A0365D /* Scoop */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D08AAD41301295F900A92913 /* Exceptions for "Scoop" folder in "Scoop" target */,
+			);
 			path = Scoop;
 			sourceTree = "<group>";
 		};
@@ -84,7 +99,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1620;
-				LastUpgradeCheck = 1620;
+				LastUpgradeCheck = 2660;
 				TargetAttributes = {
 					D01220602D80F71A00A0365D = {
 						CreatedOnToolsVersion = 16.2;
@@ -194,6 +209,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -252,6 +268,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
