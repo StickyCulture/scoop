@@ -32,11 +32,8 @@ struct ContentView: View {
                     }
                 }
             }
+            .navigationTitle("Scoop")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("Scoop")
-                        .font(.headline)
-                }
                 ToolbarItem(placement: .primaryAction) {
                     ToolbarEditButton(mode: .add, isActive: $isEditorPresented)
                 }

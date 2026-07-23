@@ -21,7 +21,7 @@ extension ModelContainer {
                     leopardModel.nickname = "Leopard"
                     let geckoModel = ScoopModel(collection: "gecko-telemetry")
                     geckoModel.nickname = "Gecko"
-                    geckoModel.instance = "dev"
+                    geckoModel.instanceFilter = "dev"
                     
                     modelContainer.mainContext.insert(leopardModel)
                     modelContainer.mainContext.insert(geckoModel)
