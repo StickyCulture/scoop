@@ -54,17 +54,10 @@ struct BoopLineItemView: View {
                         .background(Color.black.opacity(0.2))
                     }
                     Group {
-                        switch boop.eventCategory {
-                            case .appLaunch, .anyEvent:
-                                if hasChildren, let value {
-                                    JSONView(dictionary: value)
-                                } else {
-                                    EmptyView()
-                                }
-                            case .sessionStart, .sessionStop, .sessionFlop:
-                                if let timeValue = value as? Int {
-                                    JSONView(dictionary: timeValue)
-                                }
+                        if hasChildren, let value {
+                            JSONView(dictionary: value)
+                        } else {
+                            EmptyView()
                         }
                     }
                     .padding(.vertical, 10)

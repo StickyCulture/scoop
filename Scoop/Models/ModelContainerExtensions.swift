@@ -6,7 +6,7 @@ extension ModelContainer {
         let storageUrl = URL.documentsDirectory.appending(path: "ScoopApp").appending(path: "\(temporaryDatabaseName).sqlite")
         do {
             let config = ModelConfiguration(url: storageUrl)
-            let schema = Schema([ScoopModel.self])
+            let schema = Schema([ScoopModel.self, GroupModel.self])
             let modelContainer = try ModelContainer(
                 for: schema,
                 migrationPlan: nil,
