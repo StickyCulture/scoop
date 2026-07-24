@@ -36,7 +36,7 @@ private struct JSONNodeView: View {
                         ForEach(pairs, id: \.key) { pair in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(pair.key)
-                                    .font(.caption)
+                                    .font(.system(size: 12))
                                     .foregroundStyle(.secondary)
                                 child(pair.value)
                             }
@@ -59,7 +59,7 @@ private struct JSONNodeView: View {
                 }
             case .scalar(let text):
                 Text(text)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.system(size: 14, design: .monospaced))
                     .textSelection(.enabled)
         }
     }

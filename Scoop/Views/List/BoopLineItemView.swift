@@ -21,7 +21,17 @@ struct BoopLineItemView: View {
                     HStack(spacing: 12) {
                         Image(systemName: boop.eventCategory.symbol)
                             .foregroundColor(boop.eventCategory.color)
+                            .font(.system(size: 13))
+                            .frame(width: 10, alignment: .leading)
                         Text(boop.event)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(.primary.opacity(0.8))
+                        if let label = boop.label, !isOpen {
+                            Text(label)
+                                .font(.caption)
+                                .lineLimit(1)
+                                .foregroundStyle(.primary.opacity(0.5))
+                        }
                         Spacer()
                         HStack {
                             Text(boop.timestamp.formatted(date: .omitted, time: .standard))
@@ -46,12 +56,12 @@ struct BoopLineItemView: View {
                     if let label = boop.label {
                         HStack {
                             Text(label)
-                                .font(.caption)
+                                .font(.system(size: 14, weight: .semibold))
                             Spacer()
                         }
                         .padding(.vertical, 10)
                         .padding(.horizontal, 10)
-                        .background(Color.black.opacity(0.2))
+                        .background(boop.eventCategory.color.quinary)
                     }
                     Group {
                         if hasChildren, let value {
@@ -62,14 +72,14 @@ struct BoopLineItemView: View {
                     }
                     .padding(.vertical, 10)
                     .padding(.horizontal, 10)
-                    .background(Color.black.opacity(0.3))
+                    .background(boop.eventCategory.color.tertiary)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 5.0))
                 .padding(3)
                 .shadow(radius: 1)
             }
         }
-        .background(boop.eventCategory.color.opacity(0.2))
+        .background(boop.eventCategory.color.opacity(0.3))
         .clipShape(RoundedRectangle(cornerRadius: 5.0))
         .onChange(of: showDetails) {
             guard showDetails else { return }
