@@ -1,19 +1,28 @@
 import SwiftUI
+import SwiftData
 
 struct ScoopEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    
+    @Query private var allScoops: [ScoopModel]
+
     var scoop: ScoopModel? = nil
+    var onCancel: (() -> Void)? = nil
     private var editorTitle: String {
         scoop == nil ? "Add Scoop" : "Edit Scoop"
     }
-    
+
     @State var nickName: String = ""
     @State var collectionName: String = ""
     @State var instanceName: String = ""
     @State var isDevelopment: Bool = false
-    
+    @State var selectedGroup: GroupModel?
+
+    private func nextSortOrder(in group: GroupModel?) -> Int {
+        let siblings = allScoops.filter { $0.group?.persistentModelID == group?.persistentModelID }
+        return (siblings.map(\.sortOrder).max() ?? -1) + 1
+    }
+
     private func save() {
         if let scoop {
             // Edit
@@ -21,12 +30,18 @@ struct ScoopEditorView: View {
             scoop.collection = collectionName
             scoop.instanceFilter = instanceName
             scoop.isDevelopment = isDevelopment
+            if scoop.group?.persistentModelID != selectedGroup?.persistentModelID {
+                scoop.group = selectedGroup
+                scoop.sortOrder = nextSortOrder(in: selectedGroup)
+            }
         } else {
             // Add
             let newScoop = ScoopModel(collection: collectionName)
             newScoop.nickname = nickName
             newScoop.instanceFilter = instanceName
             newScoop.isDevelopment = isDevelopment
+            newScoop.group = selectedGroup
+            newScoop.sortOrder = nextSortOrder(in: selectedGroup)
             modelContext.insert(newScoop)
         }
     }
@@ -39,6 +54,18 @@ struct ScoopEditorView: View {
                         .autocorrectionDisabled(true)
                         .autocapitalization(.none)
                     TextField("Name (optional)", text: $nickName)
+                }
+                Section("Group") {
+                    NavigationLink {
+                        GroupPickerView(selection: $selectedGroup)
+                    } label: {
+                        HStack {
+                            Text("Group")
+                            Spacer()
+                            Text(selectedGroup?.name ?? "None")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 Section("Filters") {
                     Toggle(isOn: $isDevelopment) {
@@ -69,6 +96,7 @@ struct ScoopEditorView: View {
                 
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) {
+                        onCancel?()
                         dismiss()
                     }
                 }
@@ -80,6 +108,7 @@ struct ScoopEditorView: View {
                 collectionName = scoop.collection
                 instanceName = scoop.instanceFilter
                 isDevelopment = scoop.isDevelopment
+                selectedGroup = scoop.group
             }
         }
     }

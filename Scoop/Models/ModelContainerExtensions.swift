@@ -6,7 +6,7 @@ extension ModelContainer {
         let storageUrl = URL.documentsDirectory.appending(path: "ScoopApp").appending(path: "\(temporaryDatabaseName).sqlite")
         do {
             let config = ModelConfiguration(url: storageUrl)
-            let schema = Schema([ScoopModel.self])
+            let schema = Schema([ScoopModel.self, GroupModel.self])
             let modelContainer = try ModelContainer(
                 for: schema,
                 migrationPlan: nil,
@@ -21,7 +21,7 @@ extension ModelContainer {
                     leopardModel.nickname = "Leopard"
                     let geckoModel = ScoopModel(collection: "gecko-telemetry")
                     geckoModel.nickname = "Gecko"
-                    geckoModel.instance = "dev"
+                    geckoModel.instanceFilter = "dev"
                     
                     modelContainer.mainContext.insert(leopardModel)
                     modelContainer.mainContext.insert(geckoModel)

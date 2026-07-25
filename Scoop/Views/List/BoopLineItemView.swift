@@ -21,55 +21,66 @@ struct BoopLineItemView: View {
                     HStack(spacing: 12) {
                         Image(systemName: boop.eventCategory.symbol)
                             .foregroundColor(boop.eventCategory.color)
+                            .font(.system(size: 13))
+                            .frame(width: 10, alignment: .leading)
                         Text(boop.event)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(.primary.opacity(0.8))
+                        if let label = boop.label, !isOpen {
+                            Text(label)
+                                .font(.caption)
+                                .lineLimit(1)
+                                .foregroundStyle(.primary.opacity(0.5))
+                        }
                         Spacer()
-                        Text(boop.timestamp, style: .relative)
+                        HStack {
+                            Text(boop.timestamp.formatted(date: .omitted, time: .standard))
+                        }
+                        .font(.caption)
                     }
                     Image(systemName: scale == 1 ? isOpen ? "minus.circle.fill" : "circle.fill" : "minus.circle.fill")
                         .resizable()
-                        .foregroundStyle(hasChildren ? showDetails ? .gray : .blue : .gray.opacity(0.5))
+                        .foregroundStyle(hasChildren ? showDetails ? .gray : .blue : .clear)
                         .frame(width: 6, height: 6)
                         .scaleEffect(scale * multiplier)
                 }
-                .padding(.horizontal, 5)
-                .contentShape(Rectangle())
+                .padding(.leading, 6)
+                .padding(.trailing, 10)
+                .padding(.vertical, 8)
+
             }
             .buttonStyle(.plain)
             
             if isOpen {
-                ZStack {
-                    Color.gray.opacity(0.2)
-                    VStack {
-                        if let label = boop.label {
-                            HStack {
-                                Text(label)
-                                    .font(.caption)
-                                Spacer()
-                            }
+                VStack(spacing: 0) {
+                    if let label = boop.label {
+                        HStack {
+                            Text(label)
+                                .font(.system(size: 14, weight: .semibold))
+                            Spacer()
                         }
-                        switch boop.eventCategory {
-                            case .anyEvent:
-                                JSONView(dictionary: value as Any)
-                            case .sessionStart, .sessionStop, .sessionFlop:
-                                if let timeValue = value as? Int {
-                                    JSONView(dictionary: timeValue)
-                                }
-                            case .appLaunch:
-                                EmptyView()
-                            @unknown default:
-                                EmptyView()
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 10)
+                        .background(boop.eventCategory.color.quinary)
+                    }
+                    Group {
+                        if hasChildren, let value {
+                            JSONView(dictionary: value)
+                        } else {
+                            EmptyView()
                         }
                     }
-                    .padding(10)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 10)
+                    .background(boop.eventCategory.color.tertiary)
                 }
-                .clipShape(
-                    RoundedRectangle(
-                        cornerSize: .init(width: 5, height: 5)
-                    )
-                )
+                .clipShape(RoundedRectangle(cornerRadius: 5.0))
+                .padding(3)
+                .shadow(radius: 1)
             }
         }
-        .clipped(antialiased: true)
+        .background(boop.eventCategory.color.opacity(0.3))
+        .clipShape(RoundedRectangle(cornerRadius: 5.0))
         .onChange(of: showDetails) {
             guard showDetails else { return }
             
@@ -83,5 +94,20 @@ struct BoopLineItemView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+#Preview {
+    let boop = BoopItem(
+        event: BoopEvent.appLaunch.rawValue,
+        label: "App Version",
+        value: "1.0.0"
+    )
+
+    VStack {
+        BoopLineItemView(boop: boop, showDetails: true)
+        BoopLineItemView(boop: .appLaunch)
+        BoopLineItemView(boop: .sessionStop)
+        BoopLineItemView(boop: .tapEvent)
     }
 }

@@ -5,6 +5,8 @@ import SwiftData
     var collection: String
     var instanceFilter: String = ""
     var isDevelopment: Bool = false
+    var group: GroupModel?
+    var sortOrder: Int = 0
     
     var title: String {
         if !nickname.isEmpty {

@@ -23,15 +23,18 @@ import FirebaseFirestore
         var query = collectionRef
             .whereField(
                 "timestamp",
-                isGreaterThanOrEqualTo: FirebaseFirestore.Timestamp(date: Date())
+                isGreaterThanOrEqualTo: FirebaseFirestore.Timestamp(date: Date().addingTimeInterval(24.hours * -1))
             )
         
         if !scoop.instanceFilter.isEmpty {
             query = query.whereField("instance", isEqualTo: scoop.instanceFilter)
         }
         
-        query = query.order(by: "timestamp", descending: true)
-        
+        query = query
+            .order(by: "timestamp", descending: true)
+            .limit(to: 100)
+
+
         self.listener = query.addSnapshotListener { (querySnapshot: QuerySnapshot?, error: Error?) in
             self.receiveSnapshot(querySnapshot: querySnapshot, error: error)
         }
@@ -49,20 +52,22 @@ import FirebaseFirestore
             return
         }
         
-        snapshot.documentChanges.forEach { diff in
-            if diff.type == .added {
-                let document = diff.document
-                let boop = BoopItem(
-                    from: document,
-                    withId: document.documentID
-                )
-
-                boops.insert(boop, at: 0)
-                
-                if boop.eventCategory == .sessionStop,
-                   let session = try? BoopSession(from: boop) {
-                    sessions.append(session)
-                }
+        // oldIndex/newIndex are positions in the query-ordered result
+        // (timestamp desc). Apply diffs in order → array stays sorted,
+        // and only changed docs get parsed/allocated. No view sort needed.
+        snapshot.documentChanges.forEach { change in
+            switch change.type {
+            case .added:
+                let boop = BoopItem(from: change.document, withId: change.document.documentID)
+                boops.insert(boop, at: Int(change.newIndex))
+            case .modified:
+                let boop = BoopItem(from: change.document, withId: change.document.documentID)
+                boops.remove(at: Int(change.oldIndex))
+                boops.insert(boop, at: Int(change.newIndex))
+            case .removed:
+                boops.remove(at: Int(change.oldIndex))
+            @unknown default:
+                break
             }
         }
     }
